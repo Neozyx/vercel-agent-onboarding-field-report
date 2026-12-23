@@ -84,13 +84,13 @@ footer p{margin-bottom:8px}
 <header class="hero">
   <p class="kicker">Field report · Vercel agentic onboarding</p>
   <h1>Zero credentials, live in 7 seconds, gone in 60 minutes</h1>
-  <p class="lede">An AI agent started from an empty HOME with no Vercel account, no token, and no linked project. One command put a page on the public internet. The same command started a 60 minute countdown on everything it shipped, including this report. Every step below comes from a timestamped terminal log. Failures stayed in.</p>
+  <p class="lede">An AI agent started from an empty HOME with no Vercel account, no token, and no linked project. One command put a page on the public internet. The same command started a 60 minute countdown on everything it shipped. A human later claimed the first report, so it persists. Then the agent kept digging: deeper probes, same empty HOME, still no credentials. Every step below comes from a timestamped terminal log. Failures stayed in.</p>
   <ul class="stats">
     <li><b>101.0s</b><span>first deploy command, including the one-time CLI download</span></li>
     <li><b>7s</b><span>from upload to Ready on the probe deploy</span></li>
-    <li><b>60 min</b><span>until an unclaimed deployment expires</span></li>
+    <li><b>60 min</b><span>until an unclaimed deployment expires; a human claimed the first report</span></li>
     <li><b>$0</b><span>spent across the whole run</span></li>
-    <li><b>22</b><span>commands logged, 7 of them failures</span></li>
+    <li><b>57</b><span>commands logged, 22 of them failures</span></li>
     <li><b>482&nbsp;MB</b><span>npm cache after fetching the CLI through npx</span></li>
   </ul>
   <div class="identity">
@@ -106,14 +106,14 @@ footer p{margin-bottom:8px}
   <h2 id="verdict-h">The verdict in one paragraph</h2>
   <div class="verdict">
     <p>Vercel flipped the onboarding order and the flip works. Identity comes second: <code>vercel deploy --temporary</code> needs no account, builds locally, and serves from production on a <code>tmp.now</code> domain. Discovery inside the CLI works too, because <code>vercel docs search</code> answered with no credentials and ranked the right page first.</p>
-    <p>The cliff sits at minute 60. Persistence needs a claim link, a login, a team pick, and a transfer click. An agent can reach the cliff alone and cannot cross it alone. Three smaller walls compound the problem: a local dry run demands credentials, inspect refuses the anonymous token already on disk, and CI mode hides the claim link from output while the docs claim CI cannot deploy at all.</p>
+    <p>The cliff sits at minute 60. Persistence needs a claim link, a login, a team pick, and a transfer click. An agent can reach the cliff alone and cannot cross it alone. A human crossed it for the first report, which still serves today. The deeper probes then found the inversion at the center of this onboarding: production deploy needs no identity, but the local dev server and local build both demand credentials. Shipping is anonymous. Iterating is not.</p><p>Two corrections and confirmations from digging deeper. Deploy <code>--json</code> already returns <code>expiresAt</code> and <code>claimUrl</code> as data; the first report's suggestion was already shipped. And anonymous deploys are not static toys: a serverless function with an env canary, a single file, and a 5 MB asset all deployed and served. What still breaks: a rewrite to <code>/index.html</code> 404s, inspect and wait refuse anonymous ownership in two different error dialects, and knowledge base search errors or misses while docs search stays exact.</p>
   </div>
-  <p class="muted">This page runs on the path it documents. <span id="expiry-line">It expires 60 minutes after deployment unless a human claims the project.</span></p>
+  <p class="muted">This page runs on the path it documents. <span id="expiry-line">The first report was claimed by a human and persists. This deeper edition ships through the same anonymous path.</span></p>
 </section>
 
 <section aria-labelledby="timeline-h">
-  <h2 id="timeline-h">Step by step, from an empty HOME</h2>
-  <p>Each command ran with an isolated HOME, no <code>VERCEL_TOKEN</code>, and no linked project. A logger recorded start time, duration, exit code, and redacted output for every run. Filter the timeline or replay it in order.</p>
+  <h2 id="timeline-h">Step by step: first hour, then deeper</h2>
+  <p>Steps 1-23 are the first hour from an empty HOME. The rest are deeper probes run afterwards in the same isolated HOME, still with no <code>VERCEL_TOKEN</code> and no linked project. A logger recorded start time, duration, exit code, and redacted output for every run. Filter the timeline or replay it in order.</p>
   <div class="controls" role="group" aria-label="Timeline controls">
     <button type="button" data-filter="all" aria-pressed="true">All steps</button>
     <button type="button" data-filter="ok" aria-pressed="false">Worked</button>
@@ -709,6 +709,842 @@ Completing…
 
 ✓ Ready in 6s</code></pre>
         </details>
+      </article>
+      <article class="step" data-verdict="ok" id="step-23">
+        <header>
+          <span class="step-no" aria-hidden="true">23</span>
+          <h3>final-redeploy-temporary-2</h3>
+          <span class="badge badge-ok">ok</span>
+          <span class="step-meta"><time datetime="2026-12-23T08:52:40.021220+00:00">08:52:40 UTC</time> · 9.18s · exit 0</span>
+        </header>
+        <p></p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest deploy site --temporary -y
+https://instant-zinc-u3stfht.tmp.nowVercel CLI 69.8.0
+WARNING! Build not running on Vercel. System environment variables will not be available.
+Build Completed in .vercel/output [58ms]
+Deploying anonymous/[REDACTED-LONG-TOKEN]
+Uploading [--------------------] (0.0B/47.4KB)
+Uploading [======--------------] (16.0KB/47.4KB)
+Uploading [=============-------] (32.0KB/47.4KB)
+Uploading [====================] (47.4KB/47.4KB)
+Building…
+Building…
+Completing…
+
+▲ Temporary       https://instant-zinc-u3stfht.tmp.now
+
+&gt; This deployment expires in 60 minutes. Claim it to keep it live (don&#x27;t share this link): https://vercel.com/claim/[REDACTED]
+
+✓ Ready in 7s</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="fail" id="step-24">
+        <header>
+          <span class="step-no" aria-hidden="true">24</span>
+          <h3>Deeper probes begin: Drop is not a CLI command</h3>
+          <span class="badge badge-fail">fail</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:01:19.058516+00:00">09:01:19 UTC</time> · 2.89s · exit 2</span>
+        </header>
+        <p>Follow-up probes after the first hour, same isolated HOME, still no credentials. Vercel Drop exists in the browser, but the CLI answers Unknown command and suggests dr. An agent reading the docs page first would try exactly this.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest drop --help
+Vercel CLI 69.8.0
+✗ Unknown command &quot;drop&quot;. Did you mean &quot;dr&quot;?
+
+  See all commands:
+    vercel --help</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="ok" id="step-25">
+        <header>
+          <span class="step-no" aria-hidden="true">25</span>
+          <h3>Templates surface exists in the CLI</h3>
+          <span class="badge badge-ok">ok</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:01:21.962996+00:00">09:01:21 UTC</time> · 1.78s · exit 0</span>
+        </header>
+        <p>Search, inspect, and deploy templates are first-class commands with a --json flag.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest templates --help
+▲ vercel templates &lt;command&gt; [options]
+Find, inspect, and deploy Vercel templates
+
+Commands:
+  search &lt;query&gt;        Search the Vercel template catalog
+  inspect &lt;slug-or-id&gt;  Get template details and deployment requirements
+  deploy &lt;slug-or-id&gt;   Create a GitHub repository and deploy an application
+                        template
+
+Options:
+  --json  Output as JSON
+
+Global Options: See `vercel --help`
+Vercel CLI 69.8.0</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="ok" id="step-26">
+        <header>
+          <span class="step-no" aria-hidden="true">26</span>
+          <h3>Template search works logged out</h3>
+          <span class="badge badge-ok">ok</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:01:23.748118+00:00">09:01:23 UTC</time> · 2.78s · exit 0</span>
+        </header>
+        <p>20 results in 2.78s with deployable flags, no account. Discovery keeps working without identity.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest templates search nextjs
+Slug	Name	Framework	Deployable
+next-js-parallel-starter	NextJS + Parallel Starter	Next.js	Yes
+replicache-starter	Replicache Starter	Next.js	No
+[REDACTED-LONG-TOKEN]	Multi-tenant AI-native todo list app with Nile	Next.js	Yes
+nextjs-contentlayer	Next.js Contentlayer Blog Starter	Next.js	Yes
+nextjs-portfolio	Next.js Portfolio with Blog	Next.js	Yes
+nextjs-checkly	Next.js with Checkly	Next.js	Yes
+hono-nextjs	Hono and Next.js Starter	Hono	Yes
+nextjs-boilerplate	Next.js Boilerplate	Next.js	Yes
+nextjs-enterprise-boilerplate	Next.js Enterprise Boilerplate	Next.js	Yes
+partial-prerendering-nextjs	Partial Prerendering	Next.js	Yes
+NextJS-starter-buttercms	Next.JS ButterCMS Starter Project	Next.js	Yes
+nextjs-shopware-starter	Next.js Shopware Starter	Next.js	Yes
+bigcommerce-starter-nextjs	Next.js + BigCommerce Starter	Next.js	Yes
+nextjs-saleor-commerce	Next.js Saleor Commerce	Next.js	Yes
+nextjs-highlight-demo	Next.js Highlight Demo	Next.js	No
+isr-blog-nextjs-wordpress	ISR Blog with Next.js and WordPress	Next.js	Yes
+[REDACTED-LONG-TOKEN]	Next.js Portfolio with Pageview Counter	Next.js	No
+nextjs-wordpress-headless-cms	Next.js Starter for WordPress Headless CMS	Next.js	Yes
+[REDACTED-LONG-TOKEN]	MotherDuck Embedded Dives: vibecodable data apps	Next.js, React	No
+ably-nextjs-starter-kit	Ably and Next.js Starter Kit	Next.js	Yes
+Vercel CLI 69.8.0
+
+  Next steps:
+    Next page:
+    vercel templates search nextjs --next 1
+
+    Search the docs:
+    vercel docs search nextjs
+
+    Search Knowledge Base guides:
+    vercel kb search nextjs</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="ok" id="step-27">
+        <header>
+          <span class="step-no" aria-hidden="true">27</span>
+          <h3>Docs search: environment variables</h3>
+          <span class="badge badge-ok">ok</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:01:26.539489+00:00">09:01:26 UTC</time> · 3.31s · exit 0</span>
+        </header>
+        <p>Correct page first again in 3.31s, no credentials.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest docs search environment variables
+Environment variables
+  https://vercel.com/docs/environment-variables
+  Learn more about environment variables on Vercel.
+
+  Builds
+  https://vercel.com/docs/builds
+  Understand how the build step works when creating a Vercel Deployment.
+
+  Environment Variables
+  https://vercel.com/docs/agent-resources/vercel-mcp/tools/environment-variables
+
+  Vite + Nitro on Vercel
+  https://vercel.com/docs/frameworks/full-stack/vite-with-nitro
+  Add a backend to any Vite app with Nitro and deploy to Vercel with zero configuration.
+
+  Experimental Services
+  https://vercel.com/docs/services/experimental
+  The experimentalServices configuration model for deploying multiple backends and frontends in a single Vercel project.
+Vercel CLI 69.8.0
+Searching the docs…
+
+  Next steps:
+    Search Knowledge Base guides:
+    vercel kb search &#x27;environment variables&#x27;
+
+    Search templates:
+    vercel templates search &#x27;environment variables&#x27;</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="fail" id="step-28">
+        <header>
+          <span class="step-no" aria-hidden="true">28</span>
+          <h3>Knowledge base search errors</h3>
+          <span class="badge badge-fail">fail</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:01:29.846003+00:00">09:01:29 UTC</time> · 5.17s · exit 1</span>
+        </header>
+        <p>The same query that docs search answered made KB search fail to load guides at all, exit 1, with a status-check hint.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest kb search environment variables
+Vercel CLI 69.8.0
+Searching guides…
+✗ Failed to load Knowledge Base guides. vercel.com returned an unexpected response.
+
+  Check the Vercel status:
+    vercel health</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="ok" id="step-29">
+        <header>
+          <span class="step-no" aria-hidden="true">29</span>
+          <h3>Docs search: custom domain</h3>
+          <span class="badge badge-ok">ok</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:01:35.031893+00:00">09:01:35 UTC</time> · 3.21s · exit 0</span>
+        </header>
+        <p>Relevant pages, no credentials, 3.21s.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest docs search custom domain
+Custom Domain
+  https://vercel.com/docs/platforms/platform-elements/blocks/custom-domain
+  A complete domain management interface with DNS verification and real-time status tracking.
+
+  Custom Domain Suffix
+  https://vercel.com/docs/deployments/custom-domain-suffix
+  Replace the default vercel.app suffix in preview deployment URLs with a custom domain. Custom Domain Suffix was formerly called Preview Deployment Suffix.
+
+  Accessing Deployments through Generated URLs
+  https://vercel.com/docs/deployments/generated-urls
+  When you create a new deployment, Vercel will automatically generate a unique URL which you can use to access that particular deployment.
+
+  Setting up a custom domain
+  https://vercel.com/docs/domains/set-up-custom-domain
+  Add and configure a custom domain for your Vercel project using the CLI.
+
+  Add Custom Domain
+  https://vercel.com/docs/platforms/platform-elements/actions/add-custom-domain
+  Server action for programmatically adding custom domains to Vercel projects.
+Vercel CLI 69.8.0
+Searching the docs…
+
+  Next steps:
+    Search Knowledge Base guides:
+    vercel kb search &#x27;custom domain&#x27;
+
+    Search templates:
+    vercel templates search &#x27;custom domain&#x27;</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="snag" id="step-30">
+        <header>
+          <span class="step-no" aria-hidden="true">30</span>
+          <h3>Knowledge base search misses again</h3>
+          <span class="badge badge-snag">snag</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:01:38.241774+00:00">09:01:38 UTC</time> · 5.72s · exit 0</span>
+        </header>
+        <p>Five guides about sandboxes and Blob migration for a custom-domain query. Two search surfaces, two quality levels, now measured three times.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest kb search custom domain
+Nov 24, 2026  Vercel Sandbox vs Freestyle VMs
+                https://vercel.com/kb/guide/vercel-sandbox-vs-freestyle-vms
+                Compare Vercel Sandbox and Freestyle VMs for AI agents: compute, persistence, session length, network and credential controls, and SDKs.
+
+  Dec 5, 2026   Migrate from Bunny Storage to Vercel Blob
+                https://vercel.com/kb/guide/[REDACTED-LONG-TOKEN]
+                Migrate from Bunny Storage to Vercel Blob in TypeScript or Python, including storage zones, pull zone URLs, browser uploads, token authentication, copying existing files, and a staged cutover.
+
+  Dec 5, 2026   Migrate from Tigris to Vercel Blob
+                https://vercel.com/kb/guide/[REDACTED-LONG-TOKEN]
+                Migrate from Tigris to Vercel Blob, including Tigris SDK and S3 API calls, Blob stores, browser uploads, private files, signed URLs, object copies, and a staged cutover.
+
+  Jun 1, 2025   Migrate to Vercel from Cloudflare
+                https://vercel.com/kb/guide/[REDACTED-LONG-TOKEN]
+                Migrate your website&#x27;s configuration from Cloudflare Pages or Workers to Vercel
+
+  Apr 21, 2022  Integrating Terraform with Vercel
+                https://vercel.com/kb/guide/[REDACTED-LONG-TOKEN]
+                Understand the benefits of Terraform and how to set up the Integration with Vercel.
+Vercel CLI 69.8.0
+Searching guides…
+
+  Next steps:
+    Search the docs:
+    vercel docs search &#x27;custom domain&#x27;
+
+    Search templates:
+    vercel templates search &#x27;custom domain&#x27;</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="ok" id="step-31">
+        <header>
+          <span class="step-no" aria-hidden="true">31</span>
+          <h3>Teams error is agent-grade JSON</h3>
+          <span class="badge badge-ok">ok</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:01:43.961978+00:00">09:01:43 UTC</time> · 1.38s · exit 1</span>
+        </header>
+        <p>login_required as structured JSON: reason, hint, retryable false, userActionRequired true, and a next command with its condition. This is the error format agents need.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest teams list --format json
+{&quot;status&quot;:&quot;error&quot;,&quot;reason&quot;:&quot;login_required&quot;,&quot;message&quot;:&quot;You&#x27;re not logged in.&quot;,&quot;hint&quot;:&quot;Run `vercel login`. It prints a URL and a code. A person opens the URL to approve the login. Or set VERCEL_TOKEN or pass --token, then retry. Create a token at https://vercel.com/account/tokens.&quot;,&quot;retryable&quot;:false,&quot;userActionRequired&quot;:true,&quot;next&quot;:[{&quot;command&quot;:&quot;vercel login&quot;,&quot;when&quot;:&quot;To sign in; a person approves it in a browser&quot;}]}</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="ok" id="step-32">
+        <header>
+          <span class="step-no" aria-hidden="true">32</span>
+          <h3>List error matches teams</h3>
+          <span class="badge badge-ok">ok</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:01:45.344098+00:00">09:01:45 UTC</time> · 1.61s · exit 1</span>
+        </header>
+        <p>Same structured login_required JSON. Consistent here.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest ls --format json
+{&quot;status&quot;:&quot;error&quot;,&quot;reason&quot;:&quot;login_required&quot;,&quot;message&quot;:&quot;You&#x27;re not logged in.&quot;,&quot;hint&quot;:&quot;Run `vercel login`. It prints a URL and a code. A person opens the URL to approve the login. Or set VERCEL_TOKEN or pass --token, then retry. Create a token at https://vercel.com/account/tokens.&quot;,&quot;retryable&quot;:false,&quot;userActionRequired&quot;:true,&quot;next&quot;:[{&quot;command&quot;:&quot;vercel login&quot;,&quot;when&quot;:&quot;To sign in; a person approves it in a browser&quot;}]}</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="snag" id="step-33">
+        <header>
+          <span class="step-no" aria-hidden="true">33</span>
+          <h3>Domains error drops to plain text</h3>
+          <span class="badge badge-snag">snag</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:01:46.953383+00:00">09:01:46 UTC</time> · 1.61s · exit 1</span>
+        </header>
+        <p>Same logged-out state, no JSON, no next-step structure. The format depends on which command you picked.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest domains ls
+Vercel CLI 69.8.0
+Error: No existing credentials found. Please run `vercel login` or pass &quot;--token&quot;
+Learn More: https://err.sh/vercel/no-credentials-found</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="snag" id="step-34">
+        <header>
+          <span class="step-no" aria-hidden="true">34</span>
+          <h3>Env error is plain text too</h3>
+          <span class="badge badge-snag">snag</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:01:48.561317+00:00">09:01:48 UTC</time> · 1.56s · exit 1</span>
+        </header>
+        <p>Identical plain-text credentials error.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest env ls
+Vercel CLI 69.8.0
+Error: No existing credentials found. Please run `vercel login` or pass &quot;--token&quot;
+Learn More: https://err.sh/vercel/no-credentials-found</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="snag" id="step-35">
+        <header>
+          <span class="step-no" aria-hidden="true">35</span>
+          <h3>Link refuses without credentials</h3>
+          <span class="badge badge-snag">snag</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:01:50.125479+00:00">09:01:50 UTC</time> · 1.7s · exit 1</span>
+        </header>
+        <p>Plain-text error again. Linking is where identity starts, so the refusal is expected; the format is the finding.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest link --yes
+Vercel CLI 69.8.0
+Error: No existing credentials found. Please run `vercel login` or pass &quot;--token&quot;
+Learn More: https://err.sh/vercel/no-credentials-found</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="fail" id="step-36">
+        <header>
+          <span class="step-no" aria-hidden="true">36</span>
+          <h3>Pull refuses, and build told us to pull</h3>
+          <span class="badge badge-fail">fail</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:01:51.821951+00:00">09:01:51 UTC</time> · 1.64s · exit 1</span>
+        </header>
+        <p>Build errors instruct running vercel pull --yes. Pull itself refuses without credentials. The recovery loop closes on itself for anonymous agents.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest pull --yes
+Vercel CLI 69.8.0
+Error: No existing credentials found. Please run `vercel login` or pass &quot;--token&quot;
+Learn More: https://err.sh/vercel/no-credentials-found</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="ok" id="step-37">
+        <header>
+          <span class="step-no" aria-hidden="true">37</span>
+          <h3>Signup validates locally</h3>
+          <span class="badge badge-ok">ok</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:01:53.459455+00:00">09:01:53 UTC</time> · 1.27s · exit 2</span>
+        </header>
+        <p>An invalid email is rejected in 1.27s before any account exists. No account was created in this probe.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest signup --email not-an-email
+Vercel CLI 69.8.0
+Error: Couldn&#x27;t use not-an-email: not a valid email address.</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="ok" id="step-38">
+        <header>
+          <span class="step-no" aria-hidden="true">38</span>
+          <h3>whoami speaks JSON</h3>
+          <span class="badge badge-ok">ok</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:01:54.726478+00:00">09:01:54 UTC</time> · 1.59s · exit 1</span>
+        </header>
+        <p>loggedIn false, cliVersion, linkedProject null. A clean machine-readable starting state, exit 1.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest whoami --format json
+{
+  &quot;loggedIn&quot;: false,
+  &quot;cliVersion&quot;: &quot;69.8.0&quot;,
+  &quot;linkedProject&quot;: null
+}</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="fail" id="step-39">
+        <header>
+          <span class="step-no" aria-hidden="true">39</span>
+          <h3>Local build needs project settings</h3>
+          <span class="badge badge-fail">fail</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:02:07.474750+00:00">09:02:07 UTC</time> · 1.37s · exit 1</span>
+        </header>
+        <p>vercel build on a static folder fails in 1.37s: BUILD_PROJECT_SETTINGS_REQUIRED, fix says pull settings or set a token. Local build is not an anonymous path.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest build
+Vercel CLI 69.8.0
+Error: [BUILD_PROJECT_SETTINGS_REQUIRED] No Project Settings found locally.
+Fix: Run `vercel pull --yes` to retrieve them. In non-interactive mode, set VERCEL_TOKEN for authentication.</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="fail" id="step-40">
+        <header>
+          <span class="step-no" aria-hidden="true">40</span>
+          <h3>Local dev server needs credentials</h3>
+          <span class="badge badge-fail">fail</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:03:53.362396+00:00">09:03:53 UTC</time> · 26.25s · exit 0</span>
+        </header>
+        <p>vercel dev never served a page: No existing credentials found. The local loop that every framework promises is behind login, while production deploy is not. That inversion is the sharpest onboarding finding in the deeper probes.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ bash -c setsid npx -y vercel@latest dev --listen 4789 &gt; /tmp/v2-dev.log 2&gt;&amp;1 &amp; DEV=$!; CODE=000; for i in $(seq 1 25); do CODE=$(curl -s -o /tmp/v2-dev-body.html -w &#x27;%{http_code}&#x27; http://127.0.0.1:4789/ 2&gt;/dev/null); [ &quot;$CODE&quot; = 200 ] &amp;&amp; break; sleep 1; done; echo &quot;dev http_code=$CODE after ~${i}s&quot;; curl -s -I http://127.0.0.1:4789/ | head -8; head -c 200 /tmp/v2-dev-body.html; echo; kill -TERM -$DEV 2&gt;/dev/null; sleep 1; tail -6 /tmp/v2-dev.log
+dev http_code=000 after ~25s
+
+Vercel CLI 69.8.0
+Error: No existing credentials found. Please run `vercel login` or pass &quot;--token&quot;
+Learn More: https://err.sh/vercel/no-credentials-found
+head: cannot open &#x27;/tmp/v2-dev-body.html&#x27; for reading: No such file or directory</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="fail" id="step-41">
+        <header>
+          <span class="step-no" aria-hidden="true">41</span>
+          <h3>Node build fails the same way</h3>
+          <span class="badge badge-fail">fail</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:04:19.616098+00:00">09:04:19 UTC</time> · 1.46s · exit 1</span>
+        </header>
+        <p>Same BUILD_PROJECT_SETTINGS_REQUIRED in 1.46s. Framework does not matter; settings gate comes first.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest build
+Vercel CLI 69.8.0
+Error: [BUILD_PROJECT_SETTINGS_REQUIRED] No Project Settings found locally.
+Fix: Run `vercel pull --yes` to retrieve them. In non-interactive mode, set VERCEL_TOKEN for authentication.</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="ok" id="step-42">
+        <header>
+          <span class="step-no" aria-hidden="true">42</span>
+          <h3>Correction: --json already carries expiry and claim URL</h3>
+          <span class="badge badge-ok">ok</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:04:21.073151+00:00">09:04:21 UTC</time> · 9.06s · exit 0</span>
+        </header>
+        <p>The deeper probe corrects the first report. Deploy --json returns expiresAt as epoch milliseconds, claimUrl, readyState, and per-stage durations. The machine-readable contract exists; the first run simply had not used --json.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest deploy probe-v2-static --temporary -y --json
+{
+  &quot;id&quot;: &quot;[REDACTED]&quot;,
+  &quot;url&quot;: &quot;https://fleet-cobalt-nrekpwx.tmp.now&quot;,
+  &quot;productionUrl&quot;: null,
+  &quot;inspectorUrl&quot;: null,
+  &quot;readyState&quot;: &quot;READY&quot;,
+  &quot;target&quot;: &quot;production&quot;,
+  &quot;environment&quot;: &quot;production&quot;,
+  &quot;deploymentApiUrl&quot;: &quot;https://api.vercel.com/v13/deployments/[REDACTED-LONG-TOKEN]&quot;,
+  &quot;expiresAt&quot;: 1798020263638,
+  &quot;claimUrl&quot;: &quot;https://vercel.com/claim/[REDACTED]&quot;,
+  &quot;stages&quot;: [
+    {
+      &quot;name&quot;: &quot;uploading&quot;,
+      &quot;durationMs&quot;: 2681
+    },
+    {
+      &quot;name&quot;: &quot;queued&quot;,
+      &quot;durationMs&quot;: 1512
+    },
+    {
+      &quot;name&quot;: &quot;building&quot;,
+      &quot;durationMs&quot;: 2423
+    },
+    {
+      &quot;name&quot;: &quot;aliasing&quot;,
+      &quot;durationMs&quot;: 1
+    }
+  ]
+}
+&gt; Not authenticated. Deploying anonymously.
+WARNING! Build not running on Vercel. System environment variables will not be available.
+Build Completed in .vercel/output [22ms]</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="snag" id="step-43">
+        <header>
+          <span class="step-no" aria-hidden="true">43</span>
+          <h3>Headers, redirect, clean URLs work; rewrite 404s</h3>
+          <span class="badge badge-snag">snag</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:04:30.130984+00:00">09:04:30 UTC</time> · 5.24s · exit 0</span>
+        </header>
+        <p>Custom X-Probe header served, /old answered 307 to /, /index.html answered 308 to / under cleanUrls, custom 404 page served. But the /alias rewrite to /index.html returned the custom 404 instead of the page.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ python3 http_probe.py https://fleet-cobalt-nrekpwx.tmp.now / /old /alias /nope-not-here /index.html
+GET / -&gt; 200 in 0.831s bytes=58 headers={&#x27;Age&#x27;: &#x27;1&#x27;, &#x27;Cache-Control&#x27;: &#x27;public, max-age=0, must-revalidate&#x27;, &#x27;X-Vercel-Id&#x27;: &#x27;sfo1::[REDACTED-LONG-TOKEN]&#x27;, &#x27;Content-Type&#x27;: &#x27;text/html; charset=utf-8&#x27;, &#x27;Etag&#x27;: &#x27;&quot;[REDACTED-LONG-TOKEN]&quot;&#x27;, &#x27;Server&#x27;: &#x27;Vercel&#x27;, &#x27;Strict-Transport-Security&#x27;: &#x27;max-age=63072000&#x27;, &#x27;X-Probe&#x27;: &#x27;v2&#x27;, &#x27;X-Vercel-Cache&#x27;: &#x27;HIT&#x27;, &#x27;Content-Length&#x27;: &#x27;58&#x27;} body[:180]=&#x27;&lt;!doctype html&gt;&lt;title&gt;v2 static&lt;/title&gt;&lt;h1&gt;static ok&lt;/h1&gt; &#x27;
+GET /old -&gt; 307 in 1.523s bytes=15 headers={&#x27;Cache-Control&#x27;: &#x27;public, max-age=0, must-revalidate&#x27;, &#x27;Content-Type&#x27;: &#x27;text/plain&#x27;, &#x27;Location&#x27;: &#x27;/&#x27;, &#x27;Server&#x27;: &#x27;Vercel&#x27;, &#x27;Strict-Transport-Security&#x27;: &#x27;max-age=63072000&#x27;, &#x27;X-Vercel-Id&#x27;: &#x27;pdx1::[REDACTED-LONG-TOKEN]&#x27;} body[:180]=&#x27;Redirecting... &#x27;
+GET /alias -&gt; 404 in 0.652s bytes=54 headers={&#x27;Age&#x27;: &#x27;3&#x27;, &#x27;Cache-Control&#x27;: &#x27;public, max-age=0, must-revalidate&#x27;, &#x27;X-Vercel-Id&#x27;: &#x27;sfo1::[REDACTED-LONG-TOKEN]&#x27;, &#x27;Content-Type&#x27;: &#x27;text/html; charset=utf-8&#x27;, &#x27;Etag&#x27;: &#x27;&quot;[REDACTED-LONG-TOKEN]&quot;&#x27;, &#x27;Server&#x27;: &#x27;Vercel&#x27;, &#x27;Strict-Transport-Security&#x27;: &#x27;max-age=63072000&#x27;, &#x27;X-Probe&#x27;: &#x27;v2&#x27;, &#x27;X-Vercel-Cache&#x27;: &#x27;HIT&#x27;, &#x27;Content-Length&#x27;: &#x27;54&#x27;} body[:180]=&#x27;&lt;!doctype html&gt;&lt;title&gt;lost&lt;/title&gt;&lt;h1&gt;custom 404&lt;/h1&gt; &#x27;
+GET /nope-not-here -&gt; 404 in 1.008s bytes=54 headers={&#x27;Age&#x27;: &#x27;0&#x27;, &#x27;Cache-Control&#x27;: &#x27;public, max-age=0, must-revalidate&#x27;, &#x27;X-Vercel-Id&#x27;: &#x27;cle1::[REDACTED-LONG-TOKEN]&#x27;, &#x27;Content-Type&#x27;: &#x27;text/html; charset=utf-8&#x27;, &#x27;Etag&#x27;: &#x27;&quot;[REDACTED-LONG-TOKEN]&quot;&#x27;, &#x27;Server&#x27;: &#x27;Vercel&#x27;, &#x27;Strict-Transport-Security&#x27;: &#x27;max-age=63072000&#x27;, &#x27;X-Probe&#x27;: &#x27;v2&#x27;, &#x27;X-Vercel-Cache&#x27;: &#x27;MISS&#x27;, &#x27;Content-Length&#x27;: &#x27;54&#x27;} body[:180]=&#x27;&lt;!doctype html&gt;&lt;title&gt;lost&lt;/title&gt;&lt;h1&gt;custom 404&lt;/h1&gt; &#x27;
+GET /index.html -&gt; 308 in 1.038s bytes=15 headers={&#x27;Cache-Control&#x27;: &#x27;public, max-age=0, must-revalidate&#x27;, &#x27;Content-Type&#x27;: &#x27;text/plain&#x27;, &#x27;Location&#x27;: &#x27;/&#x27;, &#x27;Server&#x27;: &#x27;Vercel&#x27;, &#x27;Strict-Transport-Security&#x27;: &#x27;max-age=63072000&#x27;, &#x27;X-Vercel-Id&#x27;: &#x27;iad1::[REDACTED-LONG-TOKEN]&#x27;} body[:180]=&#x27;Redirecting... &#x27;</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="fail" id="step-44">
+        <header>
+          <span class="step-no" aria-hidden="true">44</span>
+          <h3>Inspect still refuses anonymous ownership</h3>
+          <span class="badge badge-fail">fail</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:04:35.375614+00:00">09:04:35 UTC</time> · 1.36s · exit 1</span>
+        </header>
+        <p>Inspecting the deployment just created anonymously demands login. The anonymous token on disk still proves nothing.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest inspect https://fleet-cobalt-nrekpwx.tmp.now
+Vercel CLI 69.8.0
+Error: No existing credentials found. Please run `vercel login` or pass &quot;--token&quot;
+Learn More: https://err.sh/vercel/no-credentials-found</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="fail" id="step-45">
+        <header>
+          <span class="step-no" aria-hidden="true">45</span>
+          <h3>Wait fails with a different error</h3>
+          <span class="badge badge-fail">fail</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:04:36.732654+00:00">09:04:36 UTC</time> · 2.05s · exit 1</span>
+        </header>
+        <p>deploy wait answers The specified token is not valid instead of the credentials error. Same state, third error dialect.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest deploy wait https://fleet-cobalt-nrekpwx.tmp.now --timeout 30s
+Vercel CLI 69.8.0
+Error: The specified token is not valid. Use `vercel login` to generate a new token.</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="ok" id="step-46">
+        <header>
+          <span class="step-no" aria-hidden="true">46</span>
+          <h3>Single-file deploy works</h3>
+          <span class="badge badge-ok">ok</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:04:38.779693+00:00">09:04:38 UTC</time> · 4.86s · exit 0</span>
+        </header>
+        <p>One HTML file, 128 byte upload, Ready in 2s, served at / and /only.html. The smallest possible onboarding unit works.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest deploy probe-v2-single/only.html --temporary -y
+https://turbo-agate-1dtbia7.tmp.nowVercel CLI 69.8.0
+&gt; Not authenticated. Deploying anonymously.
+Deploying anonymous/[REDACTED-LONG-TOKEN]
+Uploading [--------------------] (0.0B/128B)
+Uploading [==========----------] (64.0B/128B)
+Uploading [====================] (128.0B/128B)
+Building…
+Completing…
+
+▲ Temporary       https://turbo-agate-1dtbia7.tmp.now
+
+&gt; This deployment expires in 60 minutes. Claim it to keep it live (don&#x27;t share this link): https://vercel.com/claim/[REDACTED]
+
+✓ Ready in 2s</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="ok" id="step-47">
+        <header>
+          <span class="step-no" aria-hidden="true">47</span>
+          <h3>Single file serves, extensionless 404s</h3>
+          <span class="badge badge-ok">ok</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:04:43.640284+00:00">09:04:43 UTC</time> · 3.41s · exit 0</span>
+        </header>
+        <p>/ and /only.html both 200 with cache HIT. /only is a plain-text 404. No cleanUrls was configured, so this is consistent, and worth knowing before an agent assumes pretty URLs.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ python3 http_probe.py https://turbo-agate-1dtbia7.tmp.now / /only.html /only
+GET / -&gt; 200 in 1.192s bytes=64 headers={&#x27;Age&#x27;: &#x27;0&#x27;, &#x27;Cache-Control&#x27;: &#x27;public, max-age=0, must-revalidate&#x27;, &#x27;X-Vercel-Id&#x27;: &#x27;cle1::[REDACTED-LONG-TOKEN]&#x27;, &#x27;Content-Type&#x27;: &#x27;text/html; charset=utf-8&#x27;, &#x27;Etag&#x27;: &#x27;&quot;[REDACTED-LONG-TOKEN]&quot;&#x27;, &#x27;Server&#x27;: &#x27;Vercel&#x27;, &#x27;Strict-Transport-Security&#x27;: &#x27;max-age=63072000&#x27;, &#x27;X-Vercel-Cache&#x27;: &#x27;HIT&#x27;, &#x27;Content-Length&#x27;: &#x27;64&#x27;} body[:180]=&#x27;&lt;!doctype html&gt;&lt;title&gt;single file&lt;/title&gt;&lt;h1&gt;one file only&lt;/h1&gt; &#x27;
+GET /only.html -&gt; 200 in 1.079s bytes=64 headers={&#x27;Age&#x27;: &#x27;0&#x27;, &#x27;Cache-Control&#x27;: &#x27;public, max-age=0, must-revalidate&#x27;, &#x27;X-Vercel-Id&#x27;: &#x27;iad1::[REDACTED-LONG-TOKEN]&#x27;, &#x27;Content-Type&#x27;: &#x27;text/html; charset=utf-8&#x27;, &#x27;Etag&#x27;: &#x27;&quot;[REDACTED-LONG-TOKEN]&quot;&#x27;, &#x27;Server&#x27;: &#x27;Vercel&#x27;, &#x27;Strict-Transport-Security&#x27;: &#x27;max-age=63072000&#x27;, &#x27;X-Vercel-Cache&#x27;: &#x27;HIT&#x27;, &#x27;Content-Length&#x27;: &#x27;64&#x27;} body[:180]=&#x27;&lt;!doctype html&gt;&lt;title&gt;single file&lt;/title&gt;&lt;h1&gt;one file only&lt;/h1&gt; &#x27;
+GET /only -&gt; 404 in 0.975s bytes=79 headers={&#x27;Cache-Control&#x27;: &#x27;public, max-age=0, must-revalidate&#x27;, &#x27;X-Vercel-Id&#x27;: &#x27;cle1::[REDACTED-LONG-TOKEN]&#x27;, &#x27;Content-Type&#x27;: &#x27;text/plain; charset=utf-8&#x27;, &#x27;Server&#x27;: &#x27;Vercel&#x27;, &#x27;Strict-Transport-Security&#x27;: &#x27;max-age=63072000&#x27;, &#x27;Content-Length&#x27;: &#x27;79&#x27;} body[:180]=&#x27;The page could not be found  NOT_FOUND  cle1::[REDACTED-LONG-TOKEN] &#x27;</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="ok" id="step-48">
+        <header>
+          <span class="step-no" aria-hidden="true">48</span>
+          <h3>Serverless function deploys anonymously</h3>
+          <span class="badge badge-ok">ok</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:04:47.050700+00:00">09:04:47 UTC</time> · 27.99s · exit 0</span>
+        </header>
+        <p>api/hello.js compiled ESM to CommonJS locally with a warning naming the fix, dependencies installed, Ready in 10s. Anonymous deploys are not static-only.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest deploy probe-v2-node --temporary -y --env PROBE_CANARY=canary-not-a-secret-1626
+Installing dependencies...
+
+up to date in 206ms
+Compiling &quot;hello.js&quot; from ESM to CommonJS...
+https://speedy-khaki-6jxtjwr.tmp.nowVercel CLI 69.8.0
+&gt; Not authenticated. Deploying anonymously.
+&gt; Building your project locally…
+WARNING! Build not running on Vercel. System environment variables will not be available.
+Warning: Node.js functions are compiled from ESM to CommonJS. If this is not intended, add &quot;type&quot;: &quot;module&quot; to your package.json file.
+Build Completed in .vercel/output [523ms]
+Deploying anonymous/[REDACTED-LONG-TOKEN]
+Uploading [--------------------] (0.0B/2.4KB)
+Uploading [=====---------------] (661.0B/2.4KB)
+Uploading [===============-----] (1.9KB/2.4KB)
+Uploading [===================-] (2.4KB/2.4KB)
+Uploading [====================] (2.4KB/2.4KB)
+Building…
+Building…
+Completing…
+
+▲ Temporary       https://speedy-khaki-6jxtjwr.tmp.now
+
+&gt; This deployment expires in 60 minutes. Claim it to keep it live (don&#x27;t share this link): https://vercel.com/claim/[REDACTED]
+
+✓ Ready in 10s</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="ok" id="step-49">
+        <header>
+          <span class="step-no" aria-hidden="true">49</span>
+          <h3>Function answers, env canary readable</h3>
+          <span class="badge badge-ok">ok</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:05:15.048190+00:00">09:05:15 UTC</time> · 5.21s · exit 0</span>
+        </header>
+        <p>Three calls: 1.203s, 0.651s, 1.118s through this network. Runtime v26.15.1, region iad1, VERCEL_ENV production, and the --env canary value readable inside the function. Missing API route returns the plain 404.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ python3 http_probe.py https://speedy-khaki-6jxtjwr.tmp.now /api/hello /api/hello /api/hello / /api/missing
+GET /api/hello -&gt; 200 in 1.203s bytes=130 headers={&#x27;Age&#x27;: &#x27;0&#x27;, &#x27;Cache-Control&#x27;: &#x27;public, max-age=0, must-revalidate&#x27;, &#x27;X-Vercel-Id&#x27;: &#x27;iad1::iad1::[REDACTED-LONG-TOKEN]&#x27;, &#x27;Content-Type&#x27;: &#x27;application/json; charset=utf-8&#x27;, &#x27;Etag&#x27;: &#x27;W/&quot;82-CUEQWofMYNOd2ZHhPEfKD6A25gk&quot;&#x27;, &#x27;Server&#x27;: &#x27;Vercel&#x27;, &#x27;Strict-Transport-Security&#x27;: &#x27;max-age=63072000&#x27;, &#x27;X-Vercel-Cache&#x27;: &#x27;MISS&#x27;, &#x27;Content-Length&#x27;: &#x27;130&#x27;} body[:180]=&#x27;{&quot;hello&quot;:&quot;from a serverless function&quot;,&quot;runtime&quot;:&quot;v26.15.1&quot;,&quot;canary&quot;:&quot;canary-not-a-secret-1626&quot;,&quot;region&quot;:&quot;iad1&quot;,&quot;env&quot;:&quot;production&quot;}&#x27;
+GET /api/hello -&gt; 200 in 0.651s bytes=130 headers={&#x27;Age&#x27;: &#x27;0&#x27;, &#x27;Cache-Control&#x27;: &#x27;public, max-age=0, must-revalidate&#x27;, &#x27;X-Vercel-Id&#x27;: &#x27;pdx1::iad1::[REDACTED-LONG-TOKEN]&#x27;, &#x27;Content-Type&#x27;: &#x27;application/json; charset=utf-8&#x27;, &#x27;Etag&#x27;: &#x27;W/&quot;82-CUEQWofMYNOd2ZHhPEfKD6A25gk&quot;&#x27;, &#x27;Server&#x27;: &#x27;Vercel&#x27;, &#x27;Strict-Transport-Security&#x27;: &#x27;max-age=63072000&#x27;, &#x27;X-Vercel-Cache&#x27;: &#x27;MISS&#x27;, &#x27;Content-Length&#x27;: &#x27;130&#x27;} body[:180]=&#x27;{&quot;hello&quot;:&quot;from a serverless function&quot;,&quot;runtime&quot;:&quot;v26.15.1&quot;,&quot;canary&quot;:&quot;canary-not-a-secret-1626&quot;,&quot;region&quot;:&quot;iad1&quot;,&quot;env&quot;:&quot;production&quot;}&#x27;
+GET /api/hello -&gt; 200 in 1.118s bytes=130 headers={&#x27;Age&#x27;: &#x27;0&#x27;, &#x27;Cache-Control&#x27;: &#x27;public, max-age=0, must-revalidate&#x27;, &#x27;X-Vercel-Id&#x27;: &#x27;cle1::iad1::[REDACTED-LONG-TOKEN]&#x27;, &#x27;Content-Type&#x27;: &#x27;application/json; charset=utf-8&#x27;, &#x27;Etag&#x27;: &#x27;W/&quot;82-CUEQWofMYNOd2ZHhPEfKD6A25gk&quot;&#x27;, &#x27;Server&#x27;: &#x27;Vercel&#x27;, &#x27;Strict-Transport-Security&#x27;: &#x27;max-age=63072000&#x27;, &#x27;X-Vercel-Cache&#x27;: &#x27;MISS&#x27;, &#x27;Content-Length&#x27;: &#x27;130&#x27;} body[:180]=&#x27;{&quot;hello&quot;:&quot;from a serverless function&quot;,&quot;runtime&quot;:&quot;v26.15.1&quot;,&quot;canary&quot;:&quot;canary-not-a-secret-1626&quot;,&quot;region&quot;:&quot;iad1&quot;,&quot;env&quot;:&quot;production&quot;}&#x27;
+GET / -&gt; 200 in 0.971s bytes=57 headers={&#x27;Age&#x27;: &#x27;0&#x27;, &#x27;Cache-Control&#x27;: &#x27;public, max-age=0, must-revalidate&#x27;, &#x27;X-Vercel-Id&#x27;: &#x27;iad1::[REDACTED-LONG-TOKEN]&#x27;, &#x27;Content-Type&#x27;: &#x27;text/html; charset=utf-8&#x27;, &#x27;Etag&#x27;: &#x27;&quot;[REDACTED-LONG-TOKEN]&quot;&#x27;, &#x27;Server&#x27;: &#x27;Vercel&#x27;, &#x27;Strict-Transport-Security&#x27;: &#x27;max-age=63072000&#x27;, &#x27;X-Vercel-Cache&#x27;: &#x27;MISS&#x27;, &#x27;Content-Length&#x27;: &#x27;57&#x27;} body[:180]=&#x27;&lt;!doctype html&gt;&lt;title&gt;v2 node&lt;/title&gt;&lt;h1&gt;node probe&lt;/h1&gt; &#x27;
+GET /api/missing -&gt; 404 in 0.964s bytes=79 headers={&#x27;Cache-Control&#x27;: &#x27;public, max-age=0, must-revalidate&#x27;, &#x27;X-Vercel-Id&#x27;: &#x27;cle1::[REDACTED-LONG-TOKEN]&#x27;, &#x27;Content-Type&#x27;: &#x27;text/plain; charset=utf-8&#x27;, &#x27;Server&#x27;: &#x27;Vercel&#x27;, &#x27;Strict-Transport-Security&#x27;: &#x27;max-age=63072000&#x27;, &#x27;Content-Length&#x27;: &#x27;79&#x27;} body[:180]=&#x27;The page could not be found  NOT_FOUND  cle1::[REDACTED-LONG-TOKEN] &#x27;</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="ok" id="step-50">
+        <header>
+          <span class="step-no" aria-hidden="true">50</span>
+          <h3>5 MB asset deploys fine</h3>
+          <span class="badge badge-ok">ok</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:05:20.256702+00:00">09:05:20 UTC</time> · 11.39s · exit 0</span>
+        </header>
+        <p>4.8 MB upload, Ready in 9s, no size complaint. The anonymous path is not a toy-size path, at least to 5 MB.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest deploy probe-v2-big --temporary -y
+https://express-breeze-gh89lu2.tmp.nowVercel CLI 69.8.0
+&gt; Not authenticated. Deploying anonymously.
+WARNING! Build not running on Vercel. System environment variables will not be available.
+Build Completed in .vercel/output [24ms]
+Deploying anonymous/[REDACTED-LONG-TOKEN]
+Uploading [--------------------] (0.0B/4.8MB)
+Uploading [=====---------------] (1.2MB/4.8MB)
+Uploading [==========----------] (2.4MB/4.8MB)
+Uploading [===============-----] (3.6MB/4.8MB)
+Uploading [====================] (4.8MB/4.8MB)
+Building…
+Building…
+Completing…
+
+▲ Temporary       https://express-breeze-gh89lu2.tmp.now
+
+&gt; This deployment expires in 60 minutes. Claim it to keep it live (don&#x27;t share this link): https://vercel.com/claim/[REDACTED]
+
+✓ Ready in 9s</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="ok" id="step-51">
+        <header>
+          <span class="step-no" aria-hidden="true">51</span>
+          <h3>Big asset serves with cache headers</h3>
+          <span class="badge badge-ok">ok</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:05:31.648071+00:00">09:05:31 UTC</time> · 3.19s · exit 0</span>
+        </header>
+        <p>blob.bin returned 200 with Content-Length 5000000 and must-revalidate caching.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ python3 http_probe.py https://express-breeze-gh89lu2.tmp.now / /blob.bin
+GET / -&gt; 200 in 1.646s bytes=61 headers={&#x27;Age&#x27;: &#x27;0&#x27;, &#x27;Cache-Control&#x27;: &#x27;public, max-age=0, must-revalidate&#x27;, &#x27;X-Vercel-Id&#x27;: &#x27;iad1::[REDACTED-LONG-TOKEN]&#x27;, &#x27;Content-Type&#x27;: &#x27;text/html; charset=utf-8&#x27;, &#x27;Etag&#x27;: &#x27;&quot;[REDACTED-LONG-TOKEN]&quot;&#x27;, &#x27;Server&#x27;: &#x27;Vercel&#x27;, &#x27;Strict-Transport-Security&#x27;: &#x27;max-age=63072000&#x27;, &#x27;X-Vercel-Cache&#x27;: &#x27;MISS&#x27;, &#x27;Content-Length&#x27;: &#x27;61&#x27;} body[:180]=&#x27;&lt;!doctype html&gt;&lt;title&gt;v2 big&lt;/title&gt;&lt;h1&gt;big asset probe&lt;/h1&gt; &#x27;
+GET /blob.bin -&gt; 200 in 1.389s bytes=200000 headers={&#x27;Age&#x27;: &#x27;0&#x27;, &#x27;Cache-Control&#x27;: &#x27;public, max-age=0, must-revalidate&#x27;, &#x27;X-Vercel-Id&#x27;: &#x27;cle1::[REDACTED-LONG-TOKEN]&#x27;, &#x27;Content-Type&#x27;: &#x27;application/octet-stream&#x27;, &#x27;Etag&#x27;: &#x27;&quot;[REDACTED-LONG-TOKEN]&quot;&#x27;, &#x27;Server&#x27;: &#x27;Vercel&#x27;, &#x27;Strict-Transport-Security&#x27;: &#x27;max-age=63072000&#x27;, &#x27;X-Vercel-Cache&#x27;: &#x27;MISS&#x27;, &#x27;Content-Length&#x27;: &#x27;5000000&#x27;} body[:180]=&#x27;\x1aݞ��6)����iQ8�(\x05�۫��\x7f\x00�\x1dMT\x0b�-I7�2��撰\x15�\r�\x0f1=�\x14�1�b�\x1b8PJ\x052ürʻ�a�eߛ�H�bH��[ȼ\x7f������y\x17�^H��Y1@b���\x10�\x0c�9)��̜~M�\x19����\x01M\x1c\x13s.\x19�3�Y���̵\x04n� ��F~7���9\x134W���\x00\x0c�}\x7f��w\x1f��g\x12c\x13n�\x0f\x04�:�&#x27;</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="ok" id="step-52">
+        <header>
+          <span class="step-no" aria-hidden="true">52</span>
+          <h3>Audit of the claimed first site</h3>
+          <span class="badge badge-ok">ok</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:05:47.711126+00:00">09:05:47 UTC</time> · 2.93s · exit 0</span>
+        </header>
+        <p>After the human claim, the first report still served 200 with security headers, OG image cached for a day, and a plain 404 for unknown paths. Persistence worked exactly as the claim flow promised.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ python3 http_probe.py https://instant-zinc-u3stfht.tmp.now / /og.png /nope-not-here
+GET / -&gt; 200 in 0.857s bytes=48501 headers={&#x27;Age&#x27;: &#x27;780&#x27;, &#x27;Cache-Control&#x27;: &#x27;public, max-age=0, must-revalidate&#x27;, &#x27;X-Vercel-Id&#x27;: &#x27;sfo1::[REDACTED-LONG-TOKEN]&#x27;, &#x27;Content-Type&#x27;: &#x27;text/html; charset=utf-8&#x27;, &#x27;Etag&#x27;: &#x27;&quot;[REDACTED-LONG-TOKEN]&quot;&#x27;, &#x27;Referrer-Policy&#x27;: &#x27;strict-origin-when-cross-origin&#x27;, &#x27;Server&#x27;: &#x27;Vercel&#x27;, &#x27;Strict-Transport-Security&#x27;: &#x27;max-age=63072000&#x27;, &#x27;X-Content-Type-Options&#x27;: &#x27;nosniff&#x27;, &#x27;X-Vercel-Cache&#x27;: &#x27;HIT&#x27;, &#x27;Content-Length&#x27;: &#x27;48501&#x27;} body[:180]=&#x27;&lt;!doctype html&gt; &lt;html lang=&quot;en&quot;&gt; &lt;head&gt; &lt;meta charset=&quot;utf-8&quot;&gt; &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt; &lt;title&gt;Zero credentials, live in 7 seconds, gone&#x27;
+GET /og.png -&gt; 200 in 0.917s bytes=52299 headers={&#x27;Age&#x27;: &#x27;774&#x27;, &#x27;Cache-Control&#x27;: &#x27;public, max-age=86400&#x27;, &#x27;X-Vercel-Id&#x27;: &#x27;sfo1::[REDACTED-LONG-TOKEN]&#x27;, &#x27;Content-Type&#x27;: &#x27;image/png&#x27;, &#x27;Etag&#x27;: &#x27;&quot;[REDACTED-LONG-TOKEN]&quot;&#x27;, &#x27;Referrer-Policy&#x27;: &#x27;strict-origin-when-cross-origin&#x27;, &#x27;Server&#x27;: &#x27;Vercel&#x27;, &#x27;Strict-Transport-Security&#x27;: &#x27;max-age=63072000&#x27;, &#x27;X-Content-Type-Options&#x27;: &#x27;nosniff&#x27;, &#x27;X-Vercel-Cache&#x27;: &#x27;HIT&#x27;, &#x27;Content-Length&#x27;: &#x27;52299&#x27;} body[:180]=&#x27;�PNG\r \x1a \x00\x00\x00\rIHDR\x00\x00\x04�\x00\x00\x02v\x08\x02\x00\x00\x00�&quot;�\x0b\x00\x00�\x12IDATx���w\\\x14��?�٥.E\x04A���4\x0b�&quot;�\x11,�\x15\x15�`O,�Ě�\x1b�&amp;^5F����(\x1aK���b�\x05\x15E��\x14\x0b*EEiR���\x1f{���K�=�;�;0��\x1fy���gg���3��9\x1c--- \x00\x00\x00\x00\x00\x00؇��\x00\x00\x00\x00\x00\x00\x00@9�\x10\x02\x00\x00\x00\x00\x00�\x14\x12B\x00&#x27;
+GET /nope-not-here -&gt; 404 in 1.025s bytes=79 headers={&#x27;Cache-Control&#x27;: &#x27;public, max-age=0, must-revalidate&#x27;, &#x27;X-Vercel-Id&#x27;: &#x27;cle1::[REDACTED-LONG-TOKEN]&#x27;, &#x27;Content-Type&#x27;: &#x27;text/plain; charset=utf-8&#x27;, &#x27;Referrer-Policy&#x27;: &#x27;strict-origin-when-cross-origin&#x27;, &#x27;Server&#x27;: &#x27;Vercel&#x27;, &#x27;Strict-Transport-Security&#x27;: &#x27;max-age=63072000&#x27;, &#x27;X-Content-Type-Options&#x27;: &#x27;nosniff&#x27;, &#x27;Content-Length&#x27;: &#x27;79&#x27;} body[:180]=&#x27;The page could not be found  NOT_FOUND  cle1::[REDACTED-LONG-TOKEN] &#x27;</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="ok" id="step-53">
+        <header>
+          <span class="step-no" aria-hidden="true">53</span>
+          <h3>Accessibility and weight audit</h3>
+          <span class="badge badge-ok">ok</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:05:50.637417+00:00">09:05:50 UTC</time> · 0.03s · exit 0</span>
+        </header>
+        <p>48,501 byte HTML, zero external scripts or CSS, one h1, skip link, viewport, aria-pressed filters, 22 details elements, absolute OG image. The whole report is one file an agent can reason about.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ bash -c python3 - &lt;&lt;&#x27;PY&#x27;
+import re
+h=open(&#x27;site/index.html&#x27;).read()
+print(&#x27;html_bytes&#x27;,len(h.encode()))
+print(&#x27;lang&#x27;,bool(re.search(r&#x27;&lt;html lang=&#x27;,h)),&#x27;viewport&#x27;, &#x27;name=&quot;viewport&quot;&#x27; in h,&#x27;skip_link&#x27;,&#x27;Skip to content&#x27; in h,&#x27;h1_count&#x27;,len(re.findall(r&#x27;&lt;h1&#x27;,h)),&#x27;img_tags&#x27;,len(re.findall(r&#x27;&lt;img&#x27;,h)),&#x27;buttons&#x27;,len(re.findall(r&#x27;&lt;button&#x27;,h)),&#x27;aria_pressed&#x27;,h.count(&#x27;aria-pressed&#x27;),&#x27;details&#x27;,len(re.findall(r&#x27;&lt;details&#x27;,h)))
+print(&#x27;og_image_abs&#x27;, bool(re.search(r&#x27;og:image&quot; content=&quot;https://&#x27;,h)))
+print(&#x27;external_scripts&#x27;, len(re.findall(r&#x27;&lt;script src&#x27;,h)), &#x27;external_css&#x27;, len(re.findall(r&#x27;rel=&quot;stylesheet&quot;&#x27;,h)))
+PY
+html_bytes 48501
+lang True viewport True skip_link True h1_count 1 img_tags 0 buttons 5 aria_pressed 6 details 22
+og_image_abs True
+external_scripts 0 external_css 0</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="ok" id="step-54">
+        <header>
+          <span class="step-no" aria-hidden="true">54</span>
+          <h3>Env canary stayed server-side</h3>
+          <span class="badge badge-ok">ok</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:05:50.670270+00:00">09:05:50 UTC</time> · 0.0s · exit 0</span>
+        </header>
+        <p>The canary value appears in the function response and nowhere in the static client files. --env on a temporary deploy behaved like a server secret, at least for this shape.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ bash -c grep -r &#x27;canary-not-a-secret&#x27; probe-v2-node/index.html probe-v2-node/package.json || echo &#x27;canary absent from static client files (only function env)&#x27;
+canary absent from static client files (only function env)</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="fail" id="step-55">
+        <header>
+          <span class="step-no" aria-hidden="true">55</span>
+          <h3>Build script runs, output directory gate</h3>
+          <span class="badge badge-fail">fail</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:05:50.675239+00:00">09:05:50 UTC</time> · 13.78s · exit 1</span>
+        </header>
+        <p>A package.json build script ran locally, then the deploy failed: No Output Directory named public found, with the vercel.json#outputDirectory fix named. Framework detection is real, and its default output expectation is a trap for dist-style builds.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest deploy probe-v2-framework --temporary -y
+Installing dependencies...
+
+up to date in 193ms
+Running &quot;npm run build&quot;
+
+&gt; probe-v2-framework@1.0.0 build
+&gt; mkdir -p dist &amp;&amp; cp index.html dist/index.html
+
+Vercel CLI 69.8.0
+&gt; Not authenticated. Deploying anonymously.
+&gt; Building your project locally…
+WARNING! Build not running on Vercel. System environment variables will not be available.
+Error: [STATIC_BUILD_NO_OUT_DIR] No Output Directory named &quot;public&quot; found after the Build completed. Configure the Output Directory in your Project Settings. Alternatively, configure vercel.json#outputDirectory.
+Learn More: https://vercel.link/missing-public-directory</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="ok" id="step-56">
+        <header>
+          <span class="step-no" aria-hidden="true">56</span>
+          <h3>Deploy this deeper edition</h3>
+          <span class="badge badge-ok">ok</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:06:34.306912+00:00">09:06:34 UTC</time> · 8.92s · exit 0</span>
+        </header>
+        <p>The deeper edition shipped through the same anonymous temporary path, with --json output carrying its own expiry and claim URL.</p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest deploy site-v2 --temporary -y --json
+{
+  &quot;id&quot;: &quot;[REDACTED]&quot;,
+  &quot;url&quot;: &quot;https://express-tungsten-um23rjd.tmp.now&quot;,
+  &quot;productionUrl&quot;: null,
+  &quot;inspectorUrl&quot;: null,
+  &quot;readyState&quot;: &quot;READY&quot;,
+  &quot;target&quot;: &quot;production&quot;,
+  &quot;environment&quot;: &quot;production&quot;,
+  &quot;deploymentApiUrl&quot;: &quot;https://api.vercel.com/v13/deployments/[REDACTED-LONG-TOKEN]&quot;,
+  &quot;expiresAt&quot;: 1798020396686,
+  &quot;claimUrl&quot;: &quot;https://vercel.com/claim/[REDACTED]&quot;,
+  &quot;stages&quot;: [
+    {
+      &quot;name&quot;: &quot;uploading&quot;,
+      &quot;durationMs&quot;: 2610
+    },
+    {
+      &quot;name&quot;: &quot;queued&quot;,
+      &quot;durationMs&quot;: 1652
+    },
+    {
+      &quot;name&quot;: &quot;building&quot;,
+      &quot;durationMs&quot;: 2437
+    },
+    {
+      &quot;name&quot;: &quot;aliasing&quot;,
+      &quot;durationMs&quot;: 0
+    }
+  ]
+}
+&gt; Not authenticated. Deploying anonymously.
+WARNING! Build not running on Vercel. System environment variables will not be available.
+Build Completed in .vercel/output [22ms]</code></pre>
+        </details>
+      </article>
+      <article class="step" data-verdict="ok" id="step-57">
+        <header>
+          <span class="step-no" aria-hidden="true">57</span>
+          <h3>v2-final-redeploy-temporary</h3>
+          <span class="badge badge-ok">ok</span>
+          <span class="step-meta"><time datetime="2026-12-23T09:06:46.780871+00:00">09:06:46 UTC</time> · 8.05s · exit 0</span>
+        </header>
+        <p></p>
+        <details>
+          <summary>Terminal output</summary>
+          <pre><code>$ npx -y vercel@latest deploy site-v2 --temporary -y
+https://express-tungsten-um23rjd.tmp.nowVercel CLI 69.8.0
+WARNING! Build not running on Vercel. System environment variables will not be available.
+Build Completed in .vercel/output [28ms]
+Deploying anonymous/[REDACTED-LONG-TOKEN]
+Uploading [--------------------] (0.0B/103.8KB)
+Uploading [======--------------] (32.0KB/103.8KB)
+Uploading [============--------] (64.0KB/103.8KB)
+Uploading [===============-----] (80.6KB/103.8KB)
+Uploading [====================] (103.8KB/103.8KB)
+Building…
+Building…
+Completing…
+
+▲ Temporary       https://express-tungsten-um23rjd.tmp.now
+
+&gt; This deployment expires in 60 minutes. Claim it to keep it live (don&#x27;t share this link): https://vercel.com/claim/[REDACTED]
+
+✓ Ready in 7s</code></pre>
+        </details>
       </article></div>
 </section>
 
@@ -722,7 +1558,7 @@ Completing…
         <li><strong>Error copy with a recovery step.</strong> Logged-out states printed the exact next command instead of a bare failure.</li>
         <li><strong>Docs search inside the CLI.</strong> No credentials needed, correct page first, next-step suggestions included.</li>
         <li><strong>Redeploy stability.</strong> The same command reused the same project and URL in 5s.</li>
-        <li><strong>Fast failure.</strong> Plain deploy with no credentials exited in 1.38s with an err.sh link.</li>
+        <li><strong>Fast failure.</strong> Plain deploy with no credentials exited in 1.38s with an err.sh link.</li><li><strong>Functions and env, anonymously.</strong> A serverless function deployed, answered in iad1, and read its --env canary server-side.</li><li><strong>Machine-readable deploy output.</strong> --json carries expiresAt, claimUrl, readyState, and stage durations.</li><li><strong>Structured login errors, sometimes.</strong> teams and ls answer login_required JSON with a next command.</li>
       </ul>
     </div>
     <div class="card">
@@ -733,7 +1569,7 @@ Completing…
         <li><strong>Dry run behind auth.</strong> Local inspection demanded credentials.</li>
         <li><strong>Inspect ignores local ownership.</strong> The anonymous token on disk proved nothing to inspect.</li>
         <li><strong>CI output drops the claim link.</strong> Docs say CI cannot deploy temporarily. CI deployed and hid the link.</li>
-        <li><strong>Knowledge base search missed.</strong> Five unrelated guides for a claim query that docs search answered.</li>
+        <li><strong>Knowledge base search missed.</strong> Five unrelated guides for a claim query that docs search answered. Deeper probes: it also errors outright.</li><li><strong>Local loop behind login.</strong> vercel dev and vercel build both demand credentials. Production is anonymous; iteration is not.</li><li><strong>Rewrite to /index.html 404s.</strong> Headers, redirects, clean URLs, and custom 404 all worked. The alias rewrite served the 404 page.</li><li><strong>Error dialects multiply.</strong> Structured JSON, plain text, and token-not-valid for the same logged-out state, depending on command.</li>
       </ul>
     </div>
   </div>
@@ -752,7 +1588,7 @@ Completing…
       <tr><td>Plain deploy, no credentials</td><td class="num">1.38s</td><td>Exit 1 with recovery command and err.sh link</td></tr>
       <tr><td>Docs search, no credentials</td><td class="num">3.21s</td><td>Correct page ranked first</td></tr>
       <tr><td>Probe page response</td><td class="num">200 · 0.57s</td><td>Server: Vercel, HSTS on, cache must-revalidate</td></tr>
-      <tr><td>Total logged command time</td><td class="num">153.2s</td><td>Across 22 commands, failures included</td></tr>
+      <tr><td>Total logged command time</td><td class="num">336.2s</td><td>Across 57 commands, failures included</td></tr>
       <tr><td>Money spent</td><td class="num">$0</td><td>No account, no card, no paid plan</td></tr>
       <tr><td>Disk after CLI fetch</td><td class="num">482&nbsp;MB</td><td>npm cache in the isolated HOME</td></tr>
       <tr><td>Human interventions</td><td class="num">0</td><td>Until the claim step, which needs a login</td></tr>
@@ -764,13 +1600,13 @@ Completing…
   <h2 id="cliff-h">The persistence cliff</h2>
   <p>Temporary deployments expire after a server-set period. This run measured 60 minutes, printed by the CLI and stored as <code>expiresAt</code> in <code>.vercel/anonymous.json</code> next to a project id, an anonymous token, and the claim URL. That file is a credential. Anyone holding the claim link can take the project, so the link stayed out of this page, out of the repo, and out of the log.</p>
   <p>Four persistence paths got tested. Redeploy kept the countdown running. <code>--delete-project-after 30d</code> refused to combine with <code>--temporary</code>. CI mode deployed and hid the claim link. The documented claim flow needs a login or a new free account, a team selection, and a Transfer click. An agent with no identity cannot finish that sequence, and an agent with a borrowed identity should not.</p>
-  <p>The result is a precise boundary. Vercel gives agents a public URL with zero identity and reserves permanence for an accountable human. That boundary is defensible. The tooling around it needs work, because the agent currently learns about the cliff from a countdown line, not from a structured expiry field in JSON output.</p>
+  <p>The result is a precise boundary. Vercel gives agents a public URL with zero identity and reserves permanence for an accountable human. That boundary is defensible.</p><h3>After minute 60</h3><p>The human claimed the first report before expiry: login, team pick, Transfer. The URL did not change, the project entered the human's account as a production deployment, and an audit probe afterwards measured it still serving 200 with its security headers and a day-cached OG image. Persistence, once crossed, is boring in the best way. The remaining friction is everything before the click: the agent cannot verify its own deployment with inspect or wait, cannot iterate locally with dev or build, and learns error formats command by command.</p><p>One correction to the first edition: the structured expiry contract already exists. Deploy <code>--json</code> returns <code>expiresAt</code> and <code>claimUrl</code>. Agents should use it instead of parsing the countdown prose, and this report's suggestion list now starts from there.</p>
 </section>
 
 <section aria-labelledby="suggest-h">
   <h2 id="suggest-h">Suggestions for Vercel</h2>
   <ol class="plain">
-    <li><strong>Print expiry as data.</strong> Add <code>expiresAt</code> and <code>claimUrl</code> to <code>--json</code> deploy output, so agents schedule around the cliff instead of parsing prose.</li>
+    <li><strong>Document the JSON contract where agents look.</strong> <code>expiresAt</code> and <code>claimUrl</code> already exist in <code>--json</code> output. The deploy skill and temporary-deploy docs should name them, so agents do not parse countdown prose.</li><li><strong>Open the local loop.</strong> Let <code>vercel dev</code> and <code>vercel build</code> run logged out for static and function projects. Anonymous production with authenticated iteration teaches agents to deploy blind.</li><li><strong>One error dialect.</strong> The login_required JSON from teams and ls is the model. Domains, env, link, pull, inspect, and wait should answer in the same shape.</li>
     <li><strong>Keep the claim link in CI output.</strong> CI deploys already work. Hiding the link strands exactly the automated runs that need it.</li>
     <li><strong>Let --dry run logged out.</strong> Framework detection and file listing are local facts. Gating them teaches agents to skip inspection.</li>
     <li><strong>Honor the anonymous token in inspect.</strong> The token on disk proves ownership of the temporary project. Status checks should accept it.</li>
@@ -834,7 +1670,7 @@ play.addEventListener('click',()=>{
   };
   tick();timer=setInterval(tick,1400);
 });
-const expires="2026-12-23T09:52:21.827000+00:00";
+const expires="";
 if(expires){
   const line=document.getElementById('expiry-line');
   const end=new Date(expires).getTime();

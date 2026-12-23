@@ -10,6 +10,7 @@ ISO_HOME = ROOT / "isolated-home"
 
 REDACTIONS = [
     (re.compile(r"https://vercel\.com/claim[^\s\"']*"), "https://vercel.com/claim/[REDACTED]"),
+    (re.compile(r"(?i)(claimUrl|deploymentId|projectId|orgId|teamId|\"id\")(\s*[:=]\s*\")[^\"]+(\")"), r"\1\2[REDACTED]\3"),
     (re.compile(r"(?i)(claim[_-]?url|token|secret|password|api[_-]?key)(\s*[:=]\s*)\S+"), r"\1\2[REDACTED]"),
     (re.compile(r"\b[A-Za-z0-9_-]{32,}\b"), "[REDACTED-LONG-TOKEN]"),
 ]
@@ -19,7 +20,8 @@ def redact(text: str) -> str:
         text = pat.sub(rep, text)
     return text
 
-def run(label: str, argv: list[str], cwd: Path | None = None, timeout: int = 600) -> dict:
+def run(label: str, argv: list[str], cwd: Path | None = None, timeout: int = 600,
+        extra_env: dict | None = None) -> dict:
     env = dict(os.environ)
     env["HOME"] = str(ISO_HOME)
     env.pop("VERCEL_TOKEN", None)
@@ -27,6 +29,8 @@ def run(label: str, argv: list[str], cwd: Path | None = None, timeout: int = 600
     env.pop("VERCEL_PROJECT_ID", None)
     env["CI"] = ""  # temporary deploy is unavailable in CI per docs; keep honest non-CI shell
     env.pop("CI", None)
+    if extra_env:
+        env.update(extra_env)
     start = time.time()
     started = datetime.now(timezone.utc).isoformat()
     try:
@@ -43,7 +47,7 @@ def run(label: str, argv: list[str], cwd: Path | None = None, timeout: int = 600
     }
     m = re.search(r"https://vercel\.com/claim[^\s\"']*", out)
     if m:
-        priv = ROOT / "claim" / "PRIVATE-claim-url.txt"
+        priv = ROOT / "claim" / os.environ.get("PRIVATE_CLAIM_FILE", "PRIVATE-claim-url.txt")
         priv.parent.mkdir(exist_ok=True)
         priv.write_text(m.group(0) + "\n")
         priv.chmod(0o600)

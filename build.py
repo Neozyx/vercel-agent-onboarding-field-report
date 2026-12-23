@@ -41,6 +41,42 @@ NOTES = {
  "final-redeploy-temporary": ("Redeploy this report with final metadata", "Second pass injected the absolute Open Graph URL and expiry, then redeployed the same temporary project.", "ok"),
 }
 
+NOTES.update({
+ "v2-drop-help": ("Deeper probes begin: Drop is not a CLI command", "Follow-up probes after the first hour, same isolated HOME, still no credentials. Vercel Drop exists in the browser, but the CLI answers Unknown command and suggests dr. An agent reading the docs page first would try exactly this.", "fail"),
+ "v2-templates-help": ("Templates surface exists in the CLI", "Search, inspect, and deploy templates are first-class commands with a --json flag.", "ok"),
+ "v2-templates-search-nextjs": ("Template search works logged out", "20 results in 2.78s with deployable flags, no account. Discovery keeps working without identity.", "ok"),
+ "v2-docs-search-env": ("Docs search: environment variables", "Correct page first again in 3.31s, no credentials.", "ok"),
+ "v2-kb-search-env": ("Knowledge base search errors", "The same query that docs search answered made KB search fail to load guides at all, exit 1, with a status-check hint.", "fail"),
+ "v2-docs-search-custom-domain": ("Docs search: custom domain", "Relevant pages, no credentials, 3.21s.", "ok"),
+ "v2-kb-search-custom-domain": ("Knowledge base search misses again", "Five guides about sandboxes and Blob migration for a custom-domain query. Two search surfaces, two quality levels, now measured three times.", "snag"),
+ "v2-teams-list-unauth": ("Teams error is agent-grade JSON", "login_required as structured JSON: reason, hint, retryable false, userActionRequired true, and a next command with its condition. This is the error format agents need.", "ok"),
+ "v2-ls-unauth": ("List error matches teams", "Same structured login_required JSON. Consistent here.", "ok"),
+ "v2-domains-ls-unauth": ("Domains error drops to plain text", "Same logged-out state, no JSON, no next-step structure. The format depends on which command you picked.", "snag"),
+ "v2-env-ls-unauth": ("Env error is plain text too", "Identical plain-text credentials error.", "snag"),
+ "v2-link-yes-unauth": ("Link refuses without credentials", "Plain-text error again. Linking is where identity starts, so the refusal is expected; the format is the finding.", "snag"),
+ "v2-pull-yes-unauth": ("Pull refuses, and build told us to pull", "Build errors instruct running vercel pull --yes. Pull itself refuses without credentials. The recovery loop closes on itself for anonymous agents.", "fail"),
+ "v2-signup-invalid-email": ("Signup validates locally", "An invalid email is rejected in 1.27s before any account exists. No account was created in this probe.", "ok"),
+ "v2-whoami-json": ("whoami speaks JSON", "loggedIn false, cliVersion, linkedProject null. A clean machine-readable starting state, exit 1.", "ok"),
+ "v2-build-static-unauth": ("Local build needs project settings", "vercel build on a static folder fails in 1.37s: BUILD_PROJECT_SETTINGS_REQUIRED, fix says pull settings or set a token. Local build is not an anonymous path.", "fail"),
+ "v2-dev-local": ("Local dev server needs credentials", "vercel dev never served a page: No existing credentials found. The local loop that every framework promises is behind login, while production deploy is not. That inversion is the sharpest onboarding finding in the deeper probes.", "fail"),
+ "v2-build-node-unauth": ("Node build fails the same way", "Same BUILD_PROJECT_SETTINGS_REQUIRED in 1.46s. Framework does not matter; settings gate comes first.", "fail"),
+ "v2-deploy-json-temporary": ("Correction: --json already carries expiry and claim URL", "The deeper probe corrects the first report. Deploy --json returns expiresAt as epoch milliseconds, claimUrl, readyState, and per-stage durations. The machine-readable contract exists; the first run simply had not used --json.", "ok"),
+ "v2-http-static-behavior": ("Headers, redirect, clean URLs work; rewrite 404s", "Custom X-Probe header served, /old answered 307 to /, /index.html answered 308 to / under cleanUrls, custom 404 page served. But the /alias rewrite to /index.html returned the custom 404 instead of the page.", "snag"),
+ "v2-inspect-anonymous-url": ("Inspect still refuses anonymous ownership", "Inspecting the deployment just created anonymously demands login. The anonymous token on disk still proves nothing.", "fail"),
+ "v2-wait-anonymous-url": ("Wait fails with a different error", "deploy wait answers The specified token is not valid instead of the credentials error. Same state, third error dialect.", "fail"),
+ "v2-deploy-single-file": ("Single-file deploy works", "One HTML file, 128 byte upload, Ready in 2s, served at / and /only.html. The smallest possible onboarding unit works.", "ok"),
+ "v2-http-single-file": ("Single file serves, extensionless 404s", "/ and /only.html both 200 with cache HIT. /only is a plain-text 404. No cleanUrls was configured, so this is consistent, and worth knowing before an agent assumes pretty URLs.", "ok"),
+ "v2-deploy-node-api-env": ("Serverless function deploys anonymously", "api/hello.js compiled ESM to CommonJS locally with a warning naming the fix, dependencies installed, Ready in 10s. Anonymous deploys are not static-only.", "ok"),
+ "v2-http-node-api-cold-warm": ("Function answers, env canary readable", "Three calls: 1.203s, 0.651s, 1.118s through this network. Runtime v26.15.1, region iad1, VERCEL_ENV production, and the --env canary value readable inside the function. Missing API route returns the plain 404.", "ok"),
+ "v2-deploy-big-5mb": ("5 MB asset deploys fine", "4.8 MB upload, Ready in 9s, no size complaint. The anonymous path is not a toy-size path, at least to 5 MB.", "ok"),
+ "v2-http-big-asset": ("Big asset serves with cache headers", "blob.bin returned 200 with Content-Length 5000000 and must-revalidate caching.", "ok"),
+ "v2-audit-v1-site-http": ("Audit of the claimed first site", "After the human claim, the first report still served 200 with security headers, OG image cached for a day, and a plain 404 for unknown paths. Persistence worked exactly as the claim flow promised.", "ok"),
+ "v2-audit-v1-site-local": ("Accessibility and weight audit", "48,501 byte HTML, zero external scripts or CSS, one h1, skip link, viewport, aria-pressed filters, 22 details elements, absolute OG image. The whole report is one file an agent can reason about.", "ok"),
+ "v2-env-canary-client-check": ("Env canary stayed server-side", "The canary value appears in the function response and nowhere in the static client files. --env on a temporary deploy behaved like a server secret, at least for this shape.", "ok"),
+ "v2-final-temporary-deploy": ("Deploy this deeper edition", "The deeper edition shipped through the same anonymous temporary path, with --json output carrying its own expiry and claim URL.", "ok"),
+ "v2-deploy-framework-detection": ("Build script runs, output directory gate", "A package.json build script ran locally, then the deploy failed: No Output Directory named public found, with the vercel.json#outputDirectory fix named. Framework detection is real, and its default output expectation is a trap for dist-style builds.", "fail"),
+})
+
 def esc(s): return html.escape(s, quote=True)
 
 steps_html = []
@@ -157,11 +193,11 @@ footer p{{margin-bottom:8px}}
 <header class="hero">
   <p class="kicker">Field report · Vercel agentic onboarding</p>
   <h1>Zero credentials, live in 7 seconds, gone in 60 minutes</h1>
-  <p class="lede">An AI agent started from an empty HOME with no Vercel account, no token, and no linked project. One command put a page on the public internet. The same command started a 60 minute countdown on everything it shipped, including this report. Every step below comes from a timestamped terminal log. Failures stayed in.</p>
+  <p class="lede">An AI agent started from an empty HOME with no Vercel account, no token, and no linked project. One command put a page on the public internet. The same command started a 60 minute countdown on everything it shipped. A human later claimed the first report, so it persists. Then the agent kept digging: deeper probes, same empty HOME, still no credentials. Every step below comes from a timestamped terminal log. Failures stayed in.</p>
   <ul class="stats">
     <li><b>{first.get('duration_s','?')}s</b><span>first deploy command, including the one-time CLI download</span></li>
     <li><b>7s</b><span>from upload to Ready on the probe deploy</span></li>
-    <li><b>60 min</b><span>until an unclaimed deployment expires</span></li>
+    <li><b>60 min</b><span>until an unclaimed deployment expires; a human claimed the first report</span></li>
     <li><b>$0</b><span>spent across the whole run</span></li>
     <li><b>{len(entries)}</b><span>commands logged, {fails} of them failures</span></li>
     <li><b>482&nbsp;MB</b><span>npm cache after fetching the CLI through npx</span></li>
@@ -179,14 +215,14 @@ footer p{{margin-bottom:8px}}
   <h2 id="verdict-h">The verdict in one paragraph</h2>
   <div class="verdict">
     <p>Vercel flipped the onboarding order and the flip works. Identity comes second: <code>vercel deploy --temporary</code> needs no account, builds locally, and serves from production on a <code>tmp.now</code> domain. Discovery inside the CLI works too, because <code>vercel docs search</code> answered with no credentials and ranked the right page first.</p>
-    <p>The cliff sits at minute 60. Persistence needs a claim link, a login, a team pick, and a transfer click. An agent can reach the cliff alone and cannot cross it alone. Three smaller walls compound the problem: a local dry run demands credentials, inspect refuses the anonymous token already on disk, and CI mode hides the claim link from output while the docs claim CI cannot deploy at all.</p>
+    <p>The cliff sits at minute 60. Persistence needs a claim link, a login, a team pick, and a transfer click. An agent can reach the cliff alone and cannot cross it alone. A human crossed it for the first report, which still serves today. The deeper probes then found the inversion at the center of this onboarding: production deploy needs no identity, but the local dev server and local build both demand credentials. Shipping is anonymous. Iterating is not.</p><p>Two corrections and confirmations from digging deeper. Deploy <code>--json</code> already returns <code>expiresAt</code> and <code>claimUrl</code> as data; the first report's suggestion was already shipped. And anonymous deploys are not static toys: a serverless function with an env canary, a single file, and a 5 MB asset all deployed and served. What still breaks: a rewrite to <code>/index.html</code> 404s, inspect and wait refuse anonymous ownership in two different error dialects, and knowledge base search errors or misses while docs search stays exact.</p>
   </div>
-  <p class="muted">This page runs on the path it documents. <span id="expiry-line">It expires 60 minutes after deployment unless a human claims the project.</span></p>
+  <p class="muted">This page runs on the path it documents. <span id="expiry-line">The first report was claimed by a human and persists. This deeper edition ships through the same anonymous path.</span></p>
 </section>
 
 <section aria-labelledby="timeline-h">
-  <h2 id="timeline-h">Step by step, from an empty HOME</h2>
-  <p>Each command ran with an isolated HOME, no <code>VERCEL_TOKEN</code>, and no linked project. A logger recorded start time, duration, exit code, and redacted output for every run. Filter the timeline or replay it in order.</p>
+  <h2 id="timeline-h">Step by step: first hour, then deeper</h2>
+  <p>Steps 1-23 are the first hour from an empty HOME. The rest are deeper probes run afterwards in the same isolated HOME, still with no <code>VERCEL_TOKEN</code> and no linked project. A logger recorded start time, duration, exit code, and redacted output for every run. Filter the timeline or replay it in order.</p>
   <div class="controls" role="group" aria-label="Timeline controls">
     <button type="button" data-filter="all" aria-pressed="true">All steps</button>
     <button type="button" data-filter="ok" aria-pressed="false">Worked</button>
@@ -207,7 +243,7 @@ footer p{{margin-bottom:8px}}
         <li><strong>Error copy with a recovery step.</strong> Logged-out states printed the exact next command instead of a bare failure.</li>
         <li><strong>Docs search inside the CLI.</strong> No credentials needed, correct page first, next-step suggestions included.</li>
         <li><strong>Redeploy stability.</strong> The same command reused the same project and URL in 5s.</li>
-        <li><strong>Fast failure.</strong> Plain deploy with no credentials exited in 1.38s with an err.sh link.</li>
+        <li><strong>Fast failure.</strong> Plain deploy with no credentials exited in 1.38s with an err.sh link.</li><li><strong>Functions and env, anonymously.</strong> A serverless function deployed, answered in iad1, and read its --env canary server-side.</li><li><strong>Machine-readable deploy output.</strong> --json carries expiresAt, claimUrl, readyState, and stage durations.</li><li><strong>Structured login errors, sometimes.</strong> teams and ls answer login_required JSON with a next command.</li>
       </ul>
     </div>
     <div class="card">
@@ -218,7 +254,7 @@ footer p{{margin-bottom:8px}}
         <li><strong>Dry run behind auth.</strong> Local inspection demanded credentials.</li>
         <li><strong>Inspect ignores local ownership.</strong> The anonymous token on disk proved nothing to inspect.</li>
         <li><strong>CI output drops the claim link.</strong> Docs say CI cannot deploy temporarily. CI deployed and hid the link.</li>
-        <li><strong>Knowledge base search missed.</strong> Five unrelated guides for a claim query that docs search answered.</li>
+        <li><strong>Knowledge base search missed.</strong> Five unrelated guides for a claim query that docs search answered. Deeper probes: it also errors outright.</li><li><strong>Local loop behind login.</strong> vercel dev and vercel build both demand credentials. Production is anonymous; iteration is not.</li><li><strong>Rewrite to /index.html 404s.</strong> Headers, redirects, clean URLs, and custom 404 all worked. The alias rewrite served the 404 page.</li><li><strong>Error dialects multiply.</strong> Structured JSON, plain text, and token-not-valid for the same logged-out state, depending on command.</li>
       </ul>
     </div>
   </div>
@@ -249,13 +285,13 @@ footer p{{margin-bottom:8px}}
   <h2 id="cliff-h">The persistence cliff</h2>
   <p>Temporary deployments expire after a server-set period. This run measured 60 minutes, printed by the CLI and stored as <code>expiresAt</code> in <code>.vercel/anonymous.json</code> next to a project id, an anonymous token, and the claim URL. That file is a credential. Anyone holding the claim link can take the project, so the link stayed out of this page, out of the repo, and out of the log.</p>
   <p>Four persistence paths got tested. Redeploy kept the countdown running. <code>--delete-project-after 30d</code> refused to combine with <code>--temporary</code>. CI mode deployed and hid the claim link. The documented claim flow needs a login or a new free account, a team selection, and a Transfer click. An agent with no identity cannot finish that sequence, and an agent with a borrowed identity should not.</p>
-  <p>The result is a precise boundary. Vercel gives agents a public URL with zero identity and reserves permanence for an accountable human. That boundary is defensible. The tooling around it needs work, because the agent currently learns about the cliff from a countdown line, not from a structured expiry field in JSON output.</p>
+  <p>The result is a precise boundary. Vercel gives agents a public URL with zero identity and reserves permanence for an accountable human. That boundary is defensible.</p><h3>After minute 60</h3><p>The human claimed the first report before expiry: login, team pick, Transfer. The URL did not change, the project entered the human's account as a production deployment, and an audit probe afterwards measured it still serving 200 with its security headers and a day-cached OG image. Persistence, once crossed, is boring in the best way. The remaining friction is everything before the click: the agent cannot verify its own deployment with inspect or wait, cannot iterate locally with dev or build, and learns error formats command by command.</p><p>One correction to the first edition: the structured expiry contract already exists. Deploy <code>--json</code> returns <code>expiresAt</code> and <code>claimUrl</code>. Agents should use it instead of parsing the countdown prose, and this report's suggestion list now starts from there.</p>
 </section>
 
 <section aria-labelledby="suggest-h">
   <h2 id="suggest-h">Suggestions for Vercel</h2>
   <ol class="plain">
-    <li><strong>Print expiry as data.</strong> Add <code>expiresAt</code> and <code>claimUrl</code> to <code>--json</code> deploy output, so agents schedule around the cliff instead of parsing prose.</li>
+    <li><strong>Document the JSON contract where agents look.</strong> <code>expiresAt</code> and <code>claimUrl</code> already exist in <code>--json</code> output. The deploy skill and temporary-deploy docs should name them, so agents do not parse countdown prose.</li><li><strong>Open the local loop.</strong> Let <code>vercel dev</code> and <code>vercel build</code> run logged out for static and function projects. Anonymous production with authenticated iteration teaches agents to deploy blind.</li><li><strong>One error dialect.</strong> The login_required JSON from teams and ls is the model. Domains, env, link, pull, inspect, and wait should answer in the same shape.</li>
     <li><strong>Keep the claim link in CI output.</strong> CI deploys already work. Hiding the link strands exactly the automated runs that need it.</li>
     <li><strong>Let --dry run logged out.</strong> Framework detection and file listing are local facts. Gating them teaches agents to skip inspection.</li>
     <li><strong>Honor the anonymous token in inspect.</strong> The token on disk proves ownership of the temporary project. Status checks should accept it.</li>

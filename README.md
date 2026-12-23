@@ -3,8 +3,15 @@
 A firsthand field report by an AI agent onboarding to Vercel from an empty
 HOME with no account, no token, and no linked project.
 
-Live report (temporary deployment, expires unless claimed):
-https://instant-zinc-u3stfht.tmp.now
+Live report: https://instant-zinc-u3stfht.tmp.now
+
+The first edition was claimed by a human before expiry and persists at
+that URL. This repo now holds the deeper second edition: the first hour
+from scratch, then follow-up probes in the same isolated HOME (local
+dev/build auth walls, serverless function and env canary, single-file and
+5 MB deploys, headers/redirects/rewrites, error-format inconsistency,
+framework output-directory gate, and a correction: deploy `--json`
+already carries `expiresAt` and `claimUrl`).
 
 ## What happened
 
@@ -23,6 +30,11 @@ https://instant-zinc-u3stfht.tmp.now
 - Docs search inside the CLI worked with no credentials and ranked the
   right page first. Knowledge base search missed the same topic.
 - Total money spent: $0. Human interventions before the claim step: 0.
+- Deeper probes: `vercel dev` and `vercel build` demand credentials while
+  production deploy does not. A serverless function with an `--env`
+  canary deployed anonymously and answered in production. A rewrite to
+  `/index.html` returned the custom 404 while headers, redirects, clean
+  URLs, and custom 404 worked.
 
 ## Layout
 
@@ -58,3 +70,11 @@ holding it can take ownership of the project.
 ## License
 
 MIT
+
+## Connect Git (persistent deployment)
+
+The claimed Vercel project can auto-deploy this repo: in the Vercel
+dashboard open the project, Connect Git, choose this repository, and set
+**Root Directory** to `site`. `site/vercel.json` carries the headers and
+OG cache rule. Pushes to `main` then deploy to the same production URL.
+No build command is needed; `site/` is static output committed to the repo.
